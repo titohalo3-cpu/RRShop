@@ -71,7 +71,7 @@ async function pedir(url) {
     const respuesta = await fetch(url, { signal: control.signal });
 
     if (respuesta.status === 404) throw new Error("SIN_API");
-    if (!respuesta.ok) throw new Error("Respondio " + respuesta.status);
+    if (!respuesta.ok) throw new Error("Respondió " + respuesta.status);
 
     return await respuesta.json();
 
@@ -347,7 +347,7 @@ async function comprobarRawg() {
     rawgDisponible = true;
   } catch (error) {
     rawgDisponible = false;
-    console.info("RAWG no disponible: sin categorias ni vales de genero.");
+    console.info("RAWG no disponible: sin categorías ni vales de género.");
   }
   return rawgDisponible;
 }

@@ -34,9 +34,9 @@ document.addEventListener("DOMContentLoaded", function () {
     { id: "aventura",  nombre: "Vale aventura",  icono: "\u2691", descripcion: "La tienda se llena de aventuras.",                   tipo: "genero", rawg: { genres: "adventure" } },
 
     { id: "chollero",  nombre: "Vale chollero",  icono: "\u20AC", descripcion: "Solo juegos por debajo de 10 euros.",                tipo: "filtro", filtros: { upperPrice: 10 }, local: j => j.precio !== null && j.precio <= 10 },
-    { id: "aclamado",  nombre: "Vale aclamado",  icono: "\u2605", descripcion: "Solo juegos con Metacritic de 80 o mas.",            tipo: "filtro", filtros: { metacritic: 80 },  local: j => (j.metacritic || 0) >= 80 },
-    { id: "exitazo",   nombre: "Vale exitazo",   icono: "\u263A", descripcion: "Solo juegos con un 90 por ciento de resenas positivas.", tipo: "filtro", filtros: { steamRating: 90 }, local: j => (j.valoracion || 0) >= 90 },
-    { id: "rebajon",   nombre: "Vale rebajon",   icono: "\u2193", descripcion: "Solo juegos rebajados un 60 por ciento o mas.",      tipo: "filtro", filtros: {}, local: j => (j.oferta || 0) >= 60 }
+    { id: "aclamado",  nombre: "Vale aclamado",  icono: "\u2605", descripcion: "Solo juegos con Metacritic de 80 o más.",            tipo: "filtro", filtros: { metacritic: 80 },  local: j => (j.metacritic || 0) >= 80 },
+    { id: "exitazo",   nombre: "Vale exitazo",   icono: "\u263A", descripcion: "Solo juegos con un 90 por ciento de reseñas positivas.", tipo: "filtro", filtros: { steamRating: 90 }, local: j => (j.valoracion || 0) >= 90 },
+    { id: "rebajon",   nombre: "Vale rebajón",   icono: "\u2193", descripcion: "Solo juegos rebajados un 60 por ciento o más.",      tipo: "filtro", filtros: {}, local: j => (j.oferta || 0) >= 60 }
   ];
 
 
@@ -51,11 +51,11 @@ document.addEventListener("DOMContentLoaded", function () {
       filtros: { upperPrice: 5, metacritic: 75 } },
 
     { id: "grande",  nombre: "Sobre grande",  icono: "\u25A0", cuantas: 8, clase: "envoltorio--azul",
-      descripcion: "Ocho juegos de toda la tienda, sin filtro. Mas donde elegir.",
+      descripcion: "Ocho juegos de toda la tienda, sin filtro. Más donde elegir.",
       filtros: {} },
 
-    { id: "oferton", nombre: "Sobre oferton", icono: "\u2193", cuantas: 5, clase: "envoltorio--oro",
-      descripcion: "Cinco juegos, con mucha mas probabilidad de que salgan los mas rebajados.",
+    { id: "oferton", nombre: "Sobre ofertón", icono: "\u2193", cuantas: 5, clase: "envoltorio--oro",
+      descripcion: "Cinco juegos, con mucha más probabilidad de que salgan los más rebajados.",
       filtros: {}, sesgo: j => 1 + (j.oferta || 0) / 12 },
 
     { id: "sangre",  nombre: "Sobre shooter", icono: "\u2316", cuantas: 4, clase: "envoltorio--verde",
@@ -458,8 +458,8 @@ document.addEventListener("DOMContentLoaded", function () {
       mostrarError(
         "No se pudo conectar (" + error.message + "). " +
         (enProxy()
-          ? "Revisa que la carpeta api/ este desplegada."
-          : "Comprueba tu conexion y desactiva el bloqueador de anuncios, " +
+          ? "Revisa que la carpeta api/ esté desplegada."
+          : "Comprueba tu conexión y desactiva el bloqueador de anuncios, " +
             "que suele bloquear cheapshark.com.") +
         " Mientras tanto se usan datos de reserva."
       );
@@ -467,7 +467,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (catalogo.length === 0) {
-      mensaje(zonaJuegos, "Esa combinacion de vales no deja ningun juego. Quita uno.");
+      mensaje(zonaJuegos, "Esa combinación de vales no deja ningún juego. Quita uno.");
       return;
     }
 
@@ -500,7 +500,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (pila.length === 0) {
       mensaje(zonaJuegos, buscando
-        ? "Ya tienes todos los resultados de esa busqueda."
+        ? "Ya tienes todos los resultados de esa búsqueda."
         : "No quedan juegos nuevos. Prueba con otro vale.");
       return;
     }
@@ -981,7 +981,7 @@ document.addEventListener("DOMContentLoaded", function () {
       poolBusqueda = await buscarJuegos(texto, 60);   // el tope de CheapShark
 
       if (poolBusqueda.length === 0) {
-        mensaje(zonaJuegos, "Ningun juego con ese nombre.");
+        mensaje(zonaJuegos, "Ningún juego con ese nombre.");
         return;
       }
 
@@ -991,7 +991,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     } catch (error) {
       poolBusqueda = [];
-      mensaje(zonaJuegos, "Error en la busqueda.");
+      mensaje(zonaJuegos, "Error en la búsqueda.");
       console.error(error);
     }
   }

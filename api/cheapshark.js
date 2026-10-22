@@ -41,7 +41,7 @@ module.exports = async function handler(peticion, respuesta) {
     const salida = await fetch(url, { headers: { "User-Agent": AGENTE } });
 
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "CheapShark respondio " + salida.status });
+      respuesta.status(salida.status).json({ error: "CheapShark respondió " + salida.status });
       return;
     }
 

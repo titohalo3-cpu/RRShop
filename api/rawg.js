@@ -46,7 +46,7 @@ module.exports = async function handler(peticion, respuesta) {
     const salida = await fetch(url);
 
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "RAWG respondio " + salida.status });
+      respuesta.status(salida.status).json({ error: "RAWG respondió " + salida.status });
       return;
     }
 

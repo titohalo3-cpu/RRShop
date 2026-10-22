@@ -11,7 +11,7 @@ module.exports = async function handler(peticion, respuesta) {
     const salida = await fetch("https://api.frankfurter.app/latest?base=USD&symbols=EUR");
 
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "Frankfurter respondio " + salida.status });
+      respuesta.status(salida.status).json({ error: "Frankfurter respondió " + salida.status });
       return;
     }
 

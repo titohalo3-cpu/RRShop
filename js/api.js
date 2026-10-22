@@ -152,6 +152,18 @@ function clave(titulo) {
     .trim();
 }
 
+/* Algunos titulos llegan con guiones bajos o espacios de mas:
+   "Watch_Dogs", "Wild Hunt  Remastered". Se ensenan con un
+   espacio normal, y la busqueda se limpia igual. */
+function textoLimpio(texto) {
+  return String(texto).replace(/[_\s]+/g, " ").trim();
+}
+
+// Lo minimo para buscar: letras y numeros, sin simbolos
+function sinSimbolos(texto) {
+  return String(texto).replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+}
+
 function quitarRepetidos(lista) {
   const vistos = new Map();
 
@@ -208,7 +220,7 @@ function puntuar(juego) {
 function normalizar(oferta) {
   const juego = {
     id:            oferta.dealID,
-    titulo:        oferta.title,
+    titulo:        textoLimpio(oferta.title),
     portada:       oferta.thumb,
     portadaGrande: null,
     steamAppID:    oferta.steamAppID || null,
@@ -256,15 +268,23 @@ async function traerJuegos(filtros = {}) {
   return quitarRepetidos([...populares, ...chollos]);
 }
 
+/* Si con simbolos no sale nada ("watch.dogs", "half·life"),
+   se repite la busqueda solo con letras y numeros. */
 async function buscarJuegos(texto, cuantos = 8) {
-  return pedirOfertas({ title: texto, pageSize: cuantos });
+  const limpio = textoLimpio(texto);
+  const juegos = await pedirOfertas({ title: limpio, pageSize: cuantos });
+
+  const llano = sinSimbolos(limpio);
+  if (juegos.length > 0 || !llano || llano === limpio) return juegos;
+
+  return pedirOfertas({ title: llano, pageSize: cuantos });
 }
 
 async function sugerirJuegos(texto, limite = 8) {
-  const datos = await pedir(urlCheapshark("games", { title: texto, limit: limite }));
+  const datos = await pedir(urlCheapshark("games", { title: textoLimpio(texto), limit: limite }));
 
   return quitarRepetidos(datos.map(j => ({
-    titulo:  j.external,          // en /games el titulo se llama external
+    titulo:  textoLimpio(j.external),   // en /games el titulo se llama external
     portada: j.thumb,
     precio:  j.cheapest ? aEuros(j.cheapest) : 0
   })));

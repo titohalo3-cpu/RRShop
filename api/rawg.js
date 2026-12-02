@@ -27,26 +27,50 @@ function sinClave(enlace) {
   return url.toString();
 }
 
+const { permitir, filtrarParametros } = require("./_seguridad");
+
+// Parametros permitidos y su formato. Con la lista blanca nadie
+// puede colar otro "key" ni usar el proxy para otras consultas.
+const NUMERO = /^\d{1,2}$/;
+const SLUG   = /^[a-z0-9-]{1,40}$/;
+const PARAMETROS = {
+  search:    /^[^\x00-\x1f]{1,100}$/,   // sin caracteres de control
+  page_size: NUMERO,
+  genres:    SLUG,
+  tags:      SLUG,
+  ordering:  /^-?[a-z_]{1,20}$/
+};
+
 module.exports = async function handler(peticion, respuesta) {
+  if (!permitir(peticion, respuesta)) return;
+
   const clave = process.env.RAWG_KEY;
 
+  // Sin detalles de configuracion en la respuesta: van al registro
   if (!clave) {
-    respuesta.status(500).json({ error: "Falta la variable de entorno RAWG_KEY" });
+    console.error("Falta la variable de entorno RAWG_KEY");
+    respuesta.status(503).json({ error: "Servicio no disponible" });
+    return;
+  }
+
+  const parametros = filtrarParametros(peticion.query, PARAMETROS);
+  if (!parametros) {
+    respuesta.status(400).json({ error: "Parámetros no válidos" });
     return;
   }
 
   const url = new URL(BASE);
-  url.searchParams.set("key", clave);
-
-  for (const [k, v] of Object.entries(peticion.query)) {
+  for (const [k, v] of Object.entries(parametros)) {
     url.searchParams.set(k, v);
   }
+  url.searchParams.set("key", clave);   // al final: no se puede pisar
 
   try {
-    const salida = await fetch(url);
+    const salida = await fetch(url, { signal: AbortSignal.timeout(7000) });
 
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "RAWG respondió " + salida.status });
+      console.error("RAWG respondió", salida.status);
+      respuesta.status(502).json({ error: "Servicio de juegos no disponible" });
       return;
     }
 
@@ -59,6 +83,7 @@ module.exports = async function handler(peticion, respuesta) {
     respuesta.status(200).json(datos);
 
   } catch (error) {
+    console.error("Error al llamar a RAWG", error);
     respuesta.status(502).json({ error: "No se pudo contactar con RAWG" });
   }
 };

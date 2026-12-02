@@ -167,8 +167,20 @@ document.addEventListener("DOMContentLoaded", function () {
     return n.toFixed(2).replace(".", ",") + " \u20AC";
   }
 
+  /* Escapa todo lo que viene de la API o de localStorage antes de
+     meterlo en innerHTML, para que no se pueda colar HTML (XSS). */
   function limpiar(texto) {
-    return String(texto).replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    return String(texto)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Solo direcciones http(s): nada de javascript: en src o href
+  function urlSegura(url) {
+    return /^https?:\/\//i.test(String(url)) ? limpiar(url) : "";
   }
 
   function mensaje(contenedor, texto) {
@@ -365,11 +377,11 @@ document.addEventListener("DOMContentLoaded", function () {
     carta.className = "carta repartir";
     carta.tabIndex = 0;
 
-    const sello = juego.oferta > 0 ? `<span class="sello">-${juego.oferta} %</span>` : "";
+    const sello = juego.oferta > 0 ? `<span class="sello">-${Number(juego.oferta)} %</span>` : "";
 
     const imagen = juego.imagen
-      ? `<img class="portada-fondo"  src="${juego.imagen}" alt="" aria-hidden="true">
-         <img class="portada-frente" src="${juego.imagen}" alt="">`
+      ? `<img class="portada-fondo"  src="${urlSegura(juego.imagen)}" alt="" aria-hidden="true" decoding="async">
+         <img class="portada-frente" src="${urlSegura(juego.imagen)}" alt="" decoding="async">`
       : "";
 
     carta.innerHTML = `
@@ -801,7 +813,7 @@ document.addEventListener("DOMContentLoaded", function () {
         slot.tabIndex = 0;
 
         const imagen = juego.imagen
-          ? `<img class="portada-frente" src="${juego.imagen}" alt="">`
+          ? `<img class="portada-frente" src="${urlSegura(juego.imagen)}" alt="" decoding="async">`
           : "";
 
         slot.innerHTML = `
@@ -876,14 +888,14 @@ document.addEventListener("DOMContentLoaded", function () {
       fila.className = "linea-compra";
 
       const miniatura = juego.imagen
-        ? `<img src="${juego.imagen}" alt="">`
+        ? `<img src="${urlSegura(juego.imagen)}" alt="" width="40" height="54" loading="lazy" decoding="async">`
         : `<span class="linea-sin-imagen"></span>`;
 
       fila.innerHTML = `
         ${miniatura}
         <span class="linea-titulo">${limpiar(juego.titulo)}</span>
         <span class="linea-precio">${formatearPrecio(juego.precio)}</span>
-        <a class="boton linea-ir" href="${enlaceDe(juego)}" target="_blank" rel="noopener">Ir a la tienda</a>
+        <a class="boton linea-ir" href="${urlSegura(enlaceDe(juego))}" target="_blank" rel="noopener">Ir a la tienda</a>
       `;
       listaCompra.appendChild(fila);
     });
@@ -923,10 +935,14 @@ document.addEventListener("DOMContentLoaded", function () {
       fila.tabIndex = 0;
 
       fila.innerHTML = `
-        ${juego.portada ? `<img src="${juego.portada}" alt="" onerror="this.remove()">` : ""}
+        ${juego.portada ? `<img src="${urlSegura(juego.portada)}" alt="" width="34" loading="lazy" decoding="async">` : ""}
         <span class="sugerencia-titulo">${limpiar(juego.titulo)}</span>
         ${juego.precio ? `<span class="sugerencia-precio">${formatearPrecio(juego.precio)}</span>` : ""}
       `;
+
+      // Sin onerror en el HTML: la CSP bloquea los manejadores en linea
+      const miniatura = fila.querySelector("img");
+      if (miniatura) miniatura.addEventListener("error", () => miniatura.remove());
 
       const elegirSug = () => {
         campoBuscar.value = juego.titulo;

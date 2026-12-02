@@ -6,12 +6,21 @@
      /api/cambio
    =========================================================== */
 
-module.exports = async function handler(peticion, respuesta) {
-  try {
-    const salida = await fetch("https://api.frankfurter.app/latest?base=USD&symbols=EUR");
+const { permitir } = require("./_seguridad");
 
+module.exports = async function handler(peticion, respuesta) {
+  // No admite parametros: la URL de Frankfurter es fija
+  if (!permitir(peticion, respuesta)) return;
+
+  try {
+    const salida = await fetch("https://api.frankfurter.app/latest?base=USD&symbols=EUR", {
+      signal: AbortSignal.timeout(7000)
+    });
+
+    // El detalle se queda en los registros de Vercel, no en la respuesta
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "Frankfurter respondió " + salida.status });
+      console.error("Frankfurter respondió", salida.status);
+      respuesta.status(502).json({ error: "Servicio de cambio no disponible" });
       return;
     }
 
@@ -23,6 +32,7 @@ module.exports = async function handler(peticion, respuesta) {
     respuesta.status(200).json(datos);
 
   } catch (error) {
+    console.error("Error al llamar a Frankfurter", error);
     respuesta.status(502).json({ error: "No se pudo contactar con Frankfurter" });
   }
 };

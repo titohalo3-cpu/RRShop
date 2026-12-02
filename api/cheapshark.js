@@ -24,11 +24,31 @@ const RUTAS = ["deals", "games"];
 // lo es): pide que cada cliente se identifique con uno propio.
 const AGENTE = "RRShop/1.0 (+https://rrshop.vercel.app)";
 
+const { permitir, filtrarParametros } = require("./_seguridad");
+
+// Parametros que acepta cada ruta, con el formato de su valor.
+// Si la tienda empieza a usar otro, hay que anadirlo aqui.
+const NUMERO = /^\d{1,3}$/;
+const TEXTO  = /^[^\x00-\x1f]{1,100}$/;   // sin caracteres de control
+const PARAMETROS = {
+  deals: { title: TEXTO, pageSize: NUMERO, onSale: /^[01]$/, sortBy: /^[A-Za-z ]{1,20}$/,
+           upperPrice: NUMERO, metacritic: NUMERO, steamRating: NUMERO },
+  games: { title: TEXTO, limit: NUMERO }
+};
+
 module.exports = async function handler(peticion, respuesta) {
-  const { ruta, ...parametros } = peticion.query;
+  if (!permitir(peticion, respuesta)) return;
+
+  const { ruta, ...resto } = peticion.query;
 
   if (!RUTAS.includes(ruta)) {
     respuesta.status(400).json({ error: "Ruta no permitida" });
+    return;
+  }
+
+  const parametros = filtrarParametros(resto, PARAMETROS[ruta]);
+  if (!parametros) {
+    respuesta.status(400).json({ error: "Parámetros no válidos" });
     return;
   }
 
@@ -38,10 +58,16 @@ module.exports = async function handler(peticion, respuesta) {
   }
 
   try {
-    const salida = await fetch(url, { headers: { "User-Agent": AGENTE } });
+    // Tope de tiempo para no agotar la funcion esperando a CheapShark
+    const salida = await fetch(url, {
+      headers: { "User-Agent": AGENTE },
+      signal: AbortSignal.timeout(7000)
+    });
 
+    // El detalle se queda en los registros de Vercel, no en la respuesta
     if (!salida.ok) {
-      respuesta.status(salida.status).json({ error: "CheapShark respondió " + salida.status });
+      console.error("CheapShark respondió", salida.status);
+      respuesta.status(502).json({ error: "Servicio de precios no disponible" });
       return;
     }
 
@@ -54,6 +80,7 @@ module.exports = async function handler(peticion, respuesta) {
     respuesta.status(200).json(datos);
 
   } catch (error) {
+    console.error("Error al llamar a CheapShark", error);
     respuesta.status(502).json({ error: "No se pudo contactar con CheapShark" });
   }
 };
